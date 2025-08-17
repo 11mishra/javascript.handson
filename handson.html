@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Enhanced JS Practice Lab</title>
+  <style>
+    :root {
+      --primary-color: #3a86ff;
+      --secondary-color: #8338ec;
+      --bg-color: #f8f9fa;
+      --text-color: #212529;
+      --card-bg: #ffffff;
+      --output-bg: #ffffff;
+      --border-color: #dee2e6;
+    }
+
+    .dark-mode {
+      --primary-color: #4cc9f0;
+      --secondary-color: #560bad;
+      --bg-color: #212529;
+      --text-color: #f8f9fa;
+      --card-bg: #343a40;
+      --output-bg: #495057;
+      --border-color: #6c757d;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      line-height: 1.6;
+      transition: all 0.3s ease;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 30px;
+    }
+
+    h1 {
+      color: var(--primary-color);
+      font-size: 2.5rem;
+      background: linear-gradient(45deg, var(--primary-color), var(--secondary-color));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 10px;
+    }
+
+    .subtitle {
+      font-size: 1.1rem;
+      opacity: 0.9;
+      margin-bottom: 20px;
+    }
+
+    .toggle-container {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .toggle-btn {
+      position: relative;
+      display: inline-block;
+      width: 60px;
+      height: 30px;
+    }
+
+    .toggle-btn input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-color: #ccc;
+      transition: .4s;
+      border-radius: 34px;
+    }
+
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 22px;
+      width: 22px;
+      left: 4px;
+      bottom: 4px;
+      background-color: white;
+      transition: .4s;
+      border-radius: 50%;
+    }
+
+    input:checked + .slider {
+      background-color: var(--primary-color);
+    }
+
+    input:checked + .slider:before {
+      transform: translateX(30px);
+    }
+
+    .categories {
+      display: flex;
+      gap: 15px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .category-btn {
+      padding: 8px 15px;
+      border: none;
+      border-radius: 20px;
+      background-color: var(--border-color);
+      color: var(--text-color);
+      cursor: pointer;
+      transition: all 0.3s;
+      font-weight: 500;
+    }
+
+    .category-btn.active {
+      background-color: var(--primary-color);
+      color: white;
+    }
+
+    .questions-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 15px;
+      margin-bottom: 30px;
+    }
+
+    .question-btn {
+      padding: 12px 0;
+      border: none;
+      border-radius: 8px;
+      background-color: var(--card-bg);
+      color: var(--primary-color);
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+      cursor: pointer;
+      transition: all 0.3s;
+      font-weight: 600;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      border: 2px solid var(--border-color);
+    }
+
+    .question-btn:hover {
+      background-color: var(--primary-color);
+      color: white;
+      transform: translateY(-3px);
+      box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+    }
+
+    .question-btn .question-number {
+      font-size: 0.9rem;
+      opacity: 0.7;
+    }
+
+    .output-container {
+      background-color: var(--output-bg);
+      border-radius: 10px;
+      padding: 20px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+      min-height: 100px;
+      border: 1px solid var(--border-color);
+      margin-top: 20px;
+    }
+
+    #output {
+      white-space: pre-line;
+      font-family: 'Consolas', 'Monaco', monospace;
+    }
+
+    .footer {
+      margin-top: 40px;
+      text-align: center;
+      font-size: 0.9rem;
+      opacity: 0.8;
+    }
+
+    @media (max-width: 768px) {
+      .questions-grid {
+        grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+      }
+
+      h1 {
+        font-size: 2rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>JS Practice Lab</h1>
+        <p class="subtitle">Interactive JavaScript exercises with real-time output</p>
+      </div>
+      <div class="toggle-container">
+        <span>Dark Mode</span>
+        <label class="toggle-btn">
+          <input type="checkbox" id="darkModeToggle">
+          <span class="slider"></span>
+        </label>
+      </div>
+    </header>
+
+    <div class="categories">
+      <button class="category-btn active" data-category="all">All Questions</button>
+      <button class="category-btn" data-category="basic">Basic JS</button>
+      <button class="category-btn" data-category="conditional">Conditionals</button>
+      <button class="category-btn" data-category="loop">Loops</button>
+    </div>
+
+    <div class="questions-grid">
+      <button class="question-btn" onclick="q1()" data-category="basic">
+        <span class="question-number">Q1</span>
+        Divisible by 6 & 9
+      </button>
+      <button class="question-btn" onclick="q2()" data-category="conditional">
+        <span class="question-number">Q2</span>
+        Voting Eligibility
+      </button>
+      <button class="question-btn" onclick="q3()" data-category="conditional">
+        <span class="question-number">Q3</span>
+        Compare Numbers
+      </button>
+      <button class="question-btn" onclick="q4()" data-category="conditional">
+        <span class="question-number">Q4</span>
+        Grading System
+      </button>
+      <button class="question-btn" onclick="q5()" data-category="conditional">
+        <span class="question-number">Q5</span>
+        Character Value
+      </button>
+      <button class="question-btn" onclick="q6()" data-category="conditional">
+        <span class="question-number">Q6</span>
+        Largest of Three
+      </button>
+      <button class="question-btn" onclick="q7()" data-category="conditional">
+        <span class="question-number">Q7</span>
+        Second Smallest
+      </button>
+      <button class="question-btn" onclick="q8()" data-category="conditional">
+        <span class="question-number">Q8</span>
+        Triangle Type
+      </button>
+      <button class="question-btn" onclick="q9()" data-category="loop">
+        <span class="question-number">Q9</span>
+        Count Digits
+      </button>
+      <button class="question-btn" onclick="q10()" data-category="loop">
+        <span class="question-number">Q10</span>
+        Count Fives
+      </button>
+      <button class="question-btn" onclick="q11()" data-category="loop">
+        <span class="question-number">Q11</span>
+        Sum Even Numbers
+      </button>
+      <button class="question-btn" onclick="q12()" data-category="loop">
+        <span class="question-number">Q12</span>
+        Sum of Digits
+      </button>
+      <button class="question-btn" onclick="q13()" data-category="loop">
+        <span class="question-number">Q13</span>
+        Star Pattern
+      </button>
+      <button class="question-btn" onclick="q14()" data-category="loop">
+        <span class="question-number">Q14</span>
+        Prime Check
+      </button>
+      <button class="question-btn" onclick="q15()" data-category="loop">
+        <span class="question-number">Q15</span>
+        1 to N Numbers
+      </button>
+      <button class="question-btn" onclick="q16()" data-category="loop">
+        <span class="question-number">Q16</span>
+        Multiplication Table
+      </button>
+    </div>
+
+    <div class="output-container">
+      <div id="output">Select a question to see the output here...</div>
+    </div>
+
+    <div class="footer">
+      <p>© 2023 JS Practice Lab | Try all exercises to master JavaScript fundamentals</p>
+    </div>
+  </div>
+
+  <script>
+    const output = document.getElementById("output");
+    const darkModeToggle = document.getElementById("darkModeToggle");
+    const categoryBtns = document.querySelectorAll(".category-btn");
+    const questionBtns = document.querySelectorAll(".question-btn");
+
+    // Dark mode toggle
+    darkModeToggle.addEventListener("change", () => {
+      document.body.classList.toggle("dark-mode");
+      localStorage.setItem("darkMode", darkModeToggle.checked);
+    });
+
+    // Check for saved dark mode preference
+    if (localStorage.getItem("darkMode") === "true") {
+      darkModeToggle.checked = true;
+      document.body.classList.add("dark-mode");
+    }
+
+    // Category filtering
+    categoryBtns.forEach(btn => {
+      btn.addEventListener("click", () => {
+        categoryBtns.forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        
+        const category = btn.dataset.category;
+        if (category === "all") {
+          questionBtns.forEach(q => q.style.display = "flex");
+        } else {
+          questionBtns.forEach(q => {
+            q.style.display = q.dataset.category === category ? "flex" : "none";
+          });
+        }
+      });
+    });
+
+    // Question functions (same functionality but with improved prompts)
+    function q1() {
+      let n = +prompt("Is your number divisible by both 6 and 9?\nEnter a number to check:");
+      output.innerHTML = `<h3>${n} is ${(n % 6 === 0 && n % 9 === 0) ? "" : "not "}divisible by both 6 and 9</h3>`;
+    }
+
+    function q2() {
+      let age = +prompt("Voting Eligibility Check\nEnter your age:");
+      output.innerHTML = `<h3>You are ${(age >= 18) ? "eligible" : "not eligible"} to vote</h3>`;
+    }
+
+    function q3() {
+      let X = +prompt("Number Comparison\nEnter first number (X):");
+      let Y = +prompt("Enter second number (Y):");
+      let result = (X < Y) ? "X is smaller than Y" : (X > Y) ? "X is greater than Y" : "X is equal to Y";
+      output.innerHTML = `<h3>${result}</h3><p>X = ${X}, Y = ${Y}</p>`;
+    }
+
+    function q4() {
+      let M = +prompt("Grading System\nEnter your marks (out of 50):");
+      let grade;
+      switch (Math.floor(M / 10)) {
+        case 0: case 1: grade = "E"; break;
+        case 2: grade = "D"; break;
+        case 3: grade = "C"; break;
+        case 4: grade = "B"; break;
+        case 5: grade = "A"; break;
+        default: grade = "Invalid Marks";
+      }
+      output.innerHTML = `<h3>Your Grade: ${grade}</h3><p>Marks: ${M}/50</p>`;
+    }
+
+    function q5() {
+      let ch = prompt("Character to Special Value\nEnter a character (P, Z, E, D):");
+      let result;
+      switch (ch) {
+        case 'P': case 'p': result = "PrepBytes"; break;
+        case 'Z': case 'z': result = "Zenith"; break;
+        case 'E': case 'e': result = "Expert Coder"; break;
+        case 'D': case 'd': result = "Data Structure"; break;
+        default: result = "Invalid Input";
+      }
+      output.innerHTML = `<h3>${result}</h3>`;
+    }
+
+    function q6() {
+      let a = +prompt("Find the Largest Number\nEnter first number:");
+      let b = +prompt("Enter second number:");
+      let c = +prompt("Enter third number:");
+      if (a === b && b === c) {
+        output.innerHTML = "<h3>All numbers are equal</h3>";
+      } else {
+        output.innerHTML = `<h3>Largest number is ${Math.max(a, b, c)}</h3>`;
+      }
+    }
+
+    function q7() {
+      let arr = [
+        +prompt("Find Second Smallest Number\nEnter first number:"),
+        +prompt("Enter second number:"),
+        +prompt("Enter third number:")
+      ];
+      arr.sort((x, y) => x - y);
+      output.innerHTML = `<h3>Second smallest is ${arr[1]}</h3>`;
+    }
+
+    function q8() {
+      let a1 = +prompt("Triangle Type Checker\nEnter first angle:");
+      let b1 = +prompt("Enter second angle:");
+      let c1 = +prompt("Enter third angle:");
+      if (a1 + b1 + c1 === 180) {
+        if (a1 < 90 && b1 < 90 && c1 < 90) output.innerHTML = "<h3>Acute Triangle</h3>";
+        else if (a1 === 90 || b1 === 90 || c1 === 90) output.innerHTML = "<h3>Right Triangle</h3>";
+        else output.innerHTML = "<h3>Obtuse Triangle</h3>";
+      } else {
+        output.innerHTML = "<h3>Invalid Triangle</h3><p>Angles must sum to 180°</p>";
+      }
+    }
+
+    function q9() {
+      let num = +prompt("Count Digits in a Number\nEnter a positive number:");
+      let count = 0, temp = num;
+      while (temp > 0) {
+        count++;
+        temp = Math.floor(temp / 10);
+      }
+      output.innerHTML = `<h3>Number of digits: ${count}</h3>`;
+    }
+
+    function q10() {
+      let num = +prompt("Count Number of 5's\nEnter a number:");
+      let count5 = 0, t = num;
+      while (t > 0) {
+        if (t % 10 === 5) count5++;
+        t = Math.floor(t / 10);
+      }
+      output.innerHTML = `<h3>Number of 5's: ${count5}</h3>`;
+    }
+
+    function q11() {
+      let N = +prompt("Sum of Even Numbers\nEnter limit (N):");
+      let sum = 0;
+      for (let i = 2; i <= N; i += 2) sum += i;
+      output.innerHTML = `<h3>Sum of even numbers: ${sum}</h3>`;
+    }
+
+    function q12() {
+      let num = +prompt("Sum of Digits\nEnter a number:");
+      let sum = 0;
+      while (num > 0) {
+        sum += num % 10;
+        num = Math.floor(num / 10);
+      }
+      output.innerHTML = `<h3>Sum of digits: ${sum}</h3>`;
+    }
+
+    function q13() {
+      let lines = +prompt("Star Pattern Printer\nEnter number of lines:");
+      let str = "";
+      for (let i = 1; i <= lines; i++) {
+        str += "*".repeat(i) + "\n";
+      }
+      output.innerHTML = `<h3>Pattern for ${lines} lines:</h3><pre>${str}</pre>`;
+    }
+
+    function q14() {
+      let n = +prompt("Prime Number Check\nEnter a number to check:");
+      let isPrime = true;
+      if (n <= 1) isPrime = false;
+      for (let i = 2; i * i <= n; i++) {
+        if (n % i === 0) {
+          isPrime = false;
+          break;
+        }
+      }
+      output.innerHTML = `<h3>${n} is ${isPrime ? "" : "not "}a prime number</h3>`;
+    }
+
+    function q15() {
+      let N = +prompt("Print Numbers from 1 to N\nEnter N:");
+      let nums = "";
+      for (let i = 1; i <= N; i++) {
+        nums += i + " ";
+      }
+      output.innerHTML = `<h3>Numbers from 1 to ${N}:</h3><p>${nums}</p>`;
+    }
+
+    function q16() {
+      let num = +prompt("Multiplication Table\nEnter a number:");
+      let table = "";
+      for (let i = 1; i <= 10; i++) {
+        table += `${num} x ${i} = ${num * i}\n`;
+      }
+      output.innerHTML = `<h3>Multiplication Table for ${num}:</h3><pre>${table}</pre>`;
+    }
+  </script>
+</body>
+</html>
